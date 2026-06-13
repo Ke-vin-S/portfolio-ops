@@ -1,0 +1,66 @@
+# Template for forks. Copy to workspace.yaml and fill in YOUR Notion IDs.
+# Get IDs by fetching each database/page via the Notion API or MCP:
+#   - database_id: from the database URL (the 32-char hex before ?v=)
+#   - data_source_id: from the <data-source url="collection://..."> tag when you
+#     fetch the database (this is what relation/rollup/view tools need)
+# The schema below is the reusable structure (stream Journal + garden Docs);
+# adjust options to taste.
+spec_version: 1
+last_verified: YYYY-MM-DD
+
+hub:
+  name: "Portfolio — <Your Name>"
+  page_id: <hub-page-id>
+  url: https://www.notion.so/<hub-page-id>
+
+databases:
+  projects:
+    name: Projects
+    database_id: <projects-database-id>
+    data_source_id: <projects-data-source-id>
+    title_property: Name
+    properties:
+      Name:         { type: title }
+      Status:       { type: select, options: [Live, In progress, Planned, Archived] }
+      GitHub:       { type: url }
+      Live demo:    { type: url }
+      Journal:      { type: relation, to: journal, two_way: true }
+      Docs:         { type: relation, to: docs, two_way: true }
+      Latest entry: { type: rollup, relation: Journal, target: Date,  function: latest_date }
+      Entries:      { type: rollup, relation: Journal, target: Title, function: count }
+      Doc count:    { type: rollup, relation: Docs,    target: Title, function: count }
+
+  journal:
+    name: Journal
+    database_id: <journal-database-id>
+    data_source_id: <journal-data-source-id>
+    title_property: Title
+    role: "stream — dated build-in-public dev log"
+    properties:
+      Title:   { type: title }
+      Date:    { type: date }
+      Project: { type: relation, to: projects, two_way: true }
+      Docs:    { type: relation, to: docs, two_way: true }
+      Type:    { type: select, options: [Build log, Milestone, Decision, Retro, Learning, Bug] }
+      Tags:    { type: multi_select, options: [] }
+      Status:  { type: select, options: [Draft, Published] }
+      Summary: { type: text }
+      Link:    { type: url }
+
+  docs:
+    name: Docs
+    database_id: <docs-database-id>
+    data_source_id: <docs-data-source-id>
+    title_property: Title
+    role: "garden — evergreen reference write-ups"
+    properties:
+      Title:   { type: title }
+      Project: { type: relation, to: projects, two_way: true }
+      Type:    { type: select, options: [Architecture, Technology, Decision record, Guide, Notes] }
+      Topic:   { type: multi_select, options: [] }
+      Status:  { type: select, options: [Draft, Published] }
+      Summary: { type: text }
+      Updated: { type: last_edited_time }
+
+# Carry over the api_limitations block from workspace.yaml — those are Notion-API
+# facts, not workspace-specific, and apply to every fork.
