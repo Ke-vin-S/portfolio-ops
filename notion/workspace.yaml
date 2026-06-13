@@ -1,0 +1,106 @@
+# Notion portfolio workspace — machine-readable reference.
+# Source of truth for IDs and schema. Update this when the Notion workspace changes.
+# Consumed by tools/automation; humans read conventions.md.
+spec_version: 1
+last_verified: 2026-06-13
+
+hub:
+  name: "Portfolio — Kevin Sanjula"
+  page_id: 37e9e81e438a811084dccbf6df90250b
+  url: https://app.notion.com/p/37e9e81e438a811084dccbf6df90250b
+
+databases:
+  projects:
+    name: Projects
+    database_id: fbcdc1151d6b498b8b744de18b20d143
+    data_source_id: 3e43980e-eb13-422f-8bc1-7a34d965e730
+    title_property: Name
+    role: "one row per project"
+    properties:
+      Name:         { type: title }
+      Status:       { type: select, options: [Live, In progress, Planned, Archived] }
+      Role:         { type: select, options: [Solo, Team, Contributor] }
+      Stack:        { type: multi_select }
+      One-liner:    { type: text }
+      GitHub:       { type: url }
+      Live demo:    { type: url }
+      Timeline:     { type: date }
+      Cover:        { type: files }
+      Journal:      { type: relation, to: journal, two_way: true }
+      Docs:         { type: relation, to: docs, two_way: true }
+      Latest entry: { type: rollup, relation: Journal, target: Date,  function: latest_date }
+      Entries:      { type: rollup, relation: Journal, target: Title, function: count }
+      Doc count:    { type: rollup, relation: Docs,    target: Title, function: count }
+
+  journal:
+    name: Journal
+    database_id: 9b3d612ff797497794a36acee93e85a6
+    data_source_id: 8c2b606a-2e85-40dc-a8f8-a666b2e35eb2
+    title_property: Title
+    role: "stream — dated build-in-public dev log"
+    properties:
+      Title:   { type: title }
+      Date:    { type: date }
+      Project: { type: relation, to: projects, two_way: true }
+      Docs:    { type: relation, to: docs, two_way: true }
+      Type:    { type: select, options: [Build log, Milestone, Decision, Retro, Learning, Bug] }
+      Tags:    { type: multi_select, options: [testing, ci, infra, backend, frontend, database, auth, architecture] }
+      Status:  { type: select, options: [Draft, Published] }
+      Summary: { type: text }
+      Link:    { type: url }
+
+  docs:
+    name: Docs
+    database_id: 7b8b85a2bd304423b0788904ac1bcee8
+    data_source_id: 4bacff56-af05-4993-85be-b27bdb356034
+    title_property: Title
+    role: "garden — evergreen reference write-ups"
+    properties:
+      Title:   { type: title }
+      Project: { type: relation, to: projects, two_way: true }
+      Type:    { type: select, options: [Architecture, Technology, Decision record, Guide, Notes] }
+      Topic:   { type: multi_select, options: [Go, TypeScript, PostgreSQL, AWS, Testing, CI/CD, GraphQL, Auth, Infra, Frontend, Backend] }
+      Status:  { type: select, options: [Draft, Published] }
+      Summary: { type: text }
+      Updated: { type: last_edited_time }
+
+views:
+  - id: hub_journal_stream
+    on: hub page
+    db: journal
+    type: list
+    filter: "Status = Published"
+    sort: "Date desc"
+    purpose: "public build-in-public stream"
+    status: applied_via_api
+  - id: per_project_journal
+    on: project page
+    db: journal
+    type: list
+    filter: "Project contains <project>"
+    sort: "Date desc"
+    status: needs_manual_filter   # see api_limitations.relation_filters
+  - id: per_project_docs
+    on: project page
+    db: docs
+    type: list
+    filter: "Project contains <project>"
+    sort: "Updated desc"
+    status: needs_manual_filter
+
+api_limitations:
+  relation_filters: >
+    Relation-property filters cannot be set through the Notion MCP view DSL —
+    the filter is silently dropped (verified by name and by page URL). select,
+    status, and text filters DO apply. Per-project view filters on the Project
+    relation must therefore be added by hand: open the view -> Filter ->
+    Project -> Contains -> <project name>.
+  setting_property_values:
+    relation:     'JSON array of related page URLs, e.g. ["https://app.notion.com/p/<id>"]'
+    multi_select: 'JSON array of option names, e.g. ["Go","Testing"]'
+    date:         'expanded keys: "date:<Prop>:start", "date:<Prop>:end", "date:<Prop>:is_datetime" (0|1)'
+    checkbox:     '"__YES__" / "__NO__"'
+    reserved:     'properties literally named "id" or "url" must be prefixed "userDefined:"'
+  moving_pages_into_a_db: >
+    Use move-pages with new_parent.data_source_id, THEN update-page
+    update_properties to set the row's properties (move does not set them).
