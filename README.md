@@ -97,3 +97,8 @@ sync" checklist in `conventions.md` and commit.
 
 Currently covers the Notion portfolio. Other portfolio/personal-brand ops
 (README backlink conventions, LinkedIn publishing) can grow here too.
+
+## License
+
+[MIT](./LICENSE) — fork it, adapt it, use it. Attribution appreciated but not
+required.
