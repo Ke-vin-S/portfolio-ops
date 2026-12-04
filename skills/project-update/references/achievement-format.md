@@ -1,0 +1,2 @@
+# Achievement format
+Record a concise title, problem/context, personal contribution (distinguish team work), technologies, demonstrated skills, outcome, measured impact with units/baseline if known, evidence links, and verification state. Omit empty fields. Never turn planned work into accomplishments or infer ownership from repository membership. Qualitative outcomes are acceptable; do not manufacture numbers. Merge evidence for the same accomplishment rather than duplicate it. Keep facts separate from tailored CV wording.
