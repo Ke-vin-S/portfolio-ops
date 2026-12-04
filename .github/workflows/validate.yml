@@ -1,0 +1,54 @@
+name: Validate Agent Skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Validate every skill against the Agent Skills specification
+        shell: bash
+        run: |
+          shopt -s nullglob
+          skills=(skills/*/)
+          (( ${#skills[@]} > 0 ))
+          for skill in "${skills[@]}"; do
+            uvx --from skills-ref==0.1.1 agentskills validate "$skill"
+          done
+
+      - name: Check bundled references and skill file paths
+        shell: bash
+        run: |
+          for name in achievement-format journal-formats operating-contract project-template; do
+            test -f "skills/notion-setup/references/$name.md"
+          done
+          for skill in skills/*/; do
+            diff -qr skills/notion-setup/references "$skill/references"
+            while IFS= read -r reference; do
+              test -f "$skill/$reference" || {
+                echo "Missing $reference referenced by $skill/SKILL.md" >&2
+                exit 1
+              }
+            done < <(grep -oE 'references/[[:alnum:]_./-]+\.md' "$skill/SKILL.md" | sort -u)
+          done
+
+      - name: Check Markdown links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
+        with:
+          lycheeVersion: v0.24.2
+          args: --root-dir . --include-fragments --exclude-all-private --no-progress './**/*.md'
+          fail: true
+          failIfEmpty: true
