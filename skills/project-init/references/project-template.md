@@ -1,12 +1,12 @@
-# Canonical project page template
-The page title is the project name. Immediately below it, add a concise description (problem, motivation, objectives), known status/category/timeline, and useful links. No Overview heading. Omit unknown metadata.
+# Suggested project record layout
+Use only if chosen during setup; otherwise follow the user's existing format. Use the page or database entry's title field for the project name. Add known description, status and links; omit unknown metadata. No Overview heading by default.
 
-Canonical heading order (render only populated sections):
+Suggested section order when this layout is chosen (only populated sections):
 1. Architecture & Design — current or explicitly proposed architecture, components, interfaces, diagrams, links to detailed specifications.
 2. Requirements & Scope — use cases, functional and non-functional requirements, constraints, exclusions.
 3. Current State — verified progress, current focus, blockers, next actions.
-4. Engineering Knowledge — links to relevant journal records and Technologies pages; filtered journal view if supported and configured.
+4. Engineering Knowledge — links to enabled historical-record and reusable-knowledge destinations; filtered views only if supported and approved.
 5. Contributions & Achievements — personal role, contributions, skills, outcomes, evidence.
 6. Resources — repositories, demos, reports and other supporting artifacts not already linked.
 
-Progressive documentation: never render empty headings, placeholder bullets, empty tables or speculative content. Insert a newly populated section in canonical order. Update existing sections in place. Preserve unrelated custom sections and substantive content. Do not reorder existing user content without approval. Use nested pages for substantial specifications when requested; link rather than duplicate authoritative content. Keep historical reasoning in Journal. Approved implementation specifications in Git remain authoritative when designated by the user; link to them.
+Progressive documentation: do not add empty headings, placeholder bullets, empty tables or speculative content. If this layout was chosen, insert populated sections in this order; otherwise preserve the user's format. Preserve unrelated content and do not reorder existing sections without approval. Link, rather than duplicate, authoritative Git specifications. Keep historical reasoning in its configured destination when enabled.

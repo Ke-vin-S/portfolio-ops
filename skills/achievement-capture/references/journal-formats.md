@@ -1,5 +1,5 @@
-# Journal entry formats
-Use existing properties where compatible: title, date, project, type, status, tags. Project may be a select or text property because project pages are not database rows. Use the existing schema; do not add options/properties without approval. If a field is unavailable, put meaningful metadata in the entry body. Preserve original event date when known; otherwise distinguish recording date. Use actual project page links where supported.
+# Suggested historical-record formats
+When the historical-record role is enabled, follow its approved destination and existing property names/types. Map title, event date, project, type, status and tags only where supported; associate projects via an existing relation, select, text or page link as appropriate. Never add options/properties without approval. If a field is unavailable, put meaningful metadata in the entry body. Preserve the event date when known; otherwise distinguish recording date.
 
 | Type | Body fields | Suggested status vocabulary |
 |---|---|---|
@@ -11,4 +11,4 @@ Use existing properties where compatible: title, date, project, type, status, ta
 | Progress | Change; outcome; evidence; remaining work | In progress, completed |
 | Reflection | Observation; lesson; applicability; follow-up | Recorded |
 
-Omit empty body fields. Map statuses to existing schema rather than forcing these values. A decision log is a filtered view of Type = Decision, not a new database. Never silently rewrite accepted historical decisions: record a new decision and link the superseded one, updating its status only if authorized. Correct factual errors transparently. Distinct events with similar titles are not duplicates.
+Omit empty body fields. Map statuses to the existing schema rather than forcing suggested values. A decision log may be an approved filtered view if supported, not an assumed database. Never silently rewrite accepted historical decisions: record a new decision and link the superseded one, changing its status only if authorized. Correct factual errors transparently; distinct events with similar titles are not duplicates.

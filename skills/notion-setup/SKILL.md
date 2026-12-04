@@ -1,12 +1,12 @@
 ---
 name: notion-setup
-description: Discover and validate Notion engineering workspace destinations and configuration. Use when locating Projects, Technologies or the Engineering Journal before writing to a workspace.
+description: Discover a user's Notion workspace and propose a suitable engineering knowledge setup. Use when choosing destinations, configuring approved workflows, or saving their private mapping.
 ---
 # notion-setup
-Read `references/operating-contract.md` and `references/journal-formats.md` before inspecting the workspace; read `references/project-template.md` when validating the Projects hierarchy. This skill performs no test writes.
+Read `references/operating-contract.md` before operating. Read `references/project-template.md` and `references/journal-formats.md` only when proposing project and historical-record formats. Inspect provider instructions before any approved write.
 
 ## Procedure
-1. Inspect available Notion capabilities and search for Projects, Technologies and Engineering Journal/Diary. Read candidate pages and existing journal schema; confirm ambiguous matches with the user.
-2. Confirm Projects is a page hierarchy, identify Technologies organization, and map journal fields/types/statuses. Identify supported read/write and filtered-view operations without performing test writes unless authorized.
-3. Produce a workspace mapping with URLs/IDs, journal property names and allowed values, optional authoritative Git links, and capability limitations. Ask where to persist it; if authorized, use an untracked `workspace.local.json` in the current project only after confirming it is ignored there, or another user-approved location. Never commit personal IDs or credentials to the public repository.
-4. Reuse existing structure. Propose missing fields or destinations separately and obtain approval before creation or migration. Return a validated mapping or explicit unresolved items.
+1. Inspect the connected Notion tools and accessible workspace pages/databases read-only. Ask what the user wants to preserve (current project state, historical decisions, reusable knowledge, personal contributions), what already exists, and any preferred organization. Do not require destinations named Projects, Technologies or Engineering Journal.
+2. Present a small set of concrete options with tradeoffs: reuse existing pages or databases where compatible, and suggest optional project-current-state, historical-record and reusable-knowledge roles only where useful. For each chosen role, identify destination, storage type, record format, supported property mappings, links and actual MCP limitations. Show a proposed architecture and explicitly mark missing or ambiguous decisions.
+3. Confirm the selected roles and architecture. Before any page/database creation, schema/view change or configuration write, obtain explicit approval for that specific action; never perform test writes to the user's existing workspace. Apply only approved changes, re-read to verify them, and report anything not completed.
+4. Ask where to save the approved mapping for later agents: a private `workspace.local.json` in the user's project (only after confirming it is ignored), or an explicitly approved Notion configuration page. Save enabled/disabled roles, destination URLs/IDs and storage types, existing property mappings, capabilities, chosen record conventions and the mapping's locator; never store credentials or commit private identifiers. Give the user the locator for subsequent sessions. If saving is unavailable or declined, return the mapping and state that cross-session reuse is not configured.
