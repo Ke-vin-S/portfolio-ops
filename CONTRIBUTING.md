@@ -5,6 +5,8 @@ Contributions are welcome as either pull requests or issues. Send a pull request
 ## Skill conventions
 
 - Keep each skill self-contained: valid Agent Skills frontmatter, a matching directory name, and all references needed for independent installation. When editing a shared reference, update its copy in every skill.
+- The bundled `references/operating-contract.md` also defines the shared configuration page format (currently schema version 1), how sessions discover it, the precedence of an explicit locator, local pointer, and exact-title search, and the requirement to stop and ask on missing, inaccessible, invalid, duplicate, or conflicting configuration. Keep that contract synchronized and identical across skills; change the format, version, and all copies together.
+- Do not hardcode configuration page URLs or IDs, and do not copy a user's private mapping or snapshot values into skills, documentation, or examples.
 - Preserve the user's approved Notion architecture and the boundaries between project state, historical records, reusable knowledge, and read-only retrieval. Do not require fixed workspace names or storage types. Discuss changes to those boundaries before implementing them.
 - Do not hardcode personal workspace IDs or provider-specific MCP tool names. Never commit credentials, private workspace mappings, or private Notion content.
 - Read before writing to Notion; do not change destinations, schemas, views or existing content without the required approval. Never change sharing permissions. Use a disposable workspace for write tests; never write test data to someone's existing workspace.
