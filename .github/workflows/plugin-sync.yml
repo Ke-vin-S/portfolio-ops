@@ -1,0 +1,73 @@
+name: Remind ChatGPT plugin sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'skills/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: plugin-sync
+  queue: max # Preserve reminders for rapid pushes; actionlint v1.7.12 does not recognize this newer key.
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Create or update plugin sync issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push && -n "$BEFORE" ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- skills/)
+            commits=$(git log --format=%H "$BEFORE..$GITHUB_SHA" -- skills/)
+          else
+            # Manual runs include all current skills; first pushes have no usable before commit.
+            changed=$(git ls-tree -r --name-only "$GITHUB_SHA" -- skills/)
+            commits=$GITHUB_SHA
+          fi
+          skills=$(printf '%s\n' "$changed" | cut -d/ -f2 | sort -u)
+          if [[ -z "$skills" ]]; then
+            echo 'No affected skills.'
+            exit 0
+          fi
+          [[ -n "$commits" ]] || commits=$GITHUB_SHA
+
+          skill_list=''
+          while IFS= read -r skill; do
+            skill_list+="- \`$skill\`"$'\n'
+          done <<< "$skills"
+          commit_list=''
+          while IFS= read -r sha; do
+            commit_list+="- https://github.com/$GITHUB_REPOSITORY/commit/$sha"$'\n'
+          done <<< "$commits"
+          marker="<!-- plugin-sync:$GITHUB_SHA -->"
+          printf -v entry '%s\nAffected skills:\n%s\nCommits:\n%s\nPlease update the ChatGPT plugin to match these skills.' "$marker" "$skill_list" "$commit_list"
+
+          if ! gh api "repos/$GITHUB_REPOSITORY/labels/plugin-sync" >/dev/null 2>&1; then
+            gh label create plugin-sync --repo "$GITHUB_REPOSITORY" --color 1D76DB --description 'ChatGPT plugin needs updating after skill changes'
+          fi
+          issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label plugin-sync --limit 1 --json number --jq '.[0].number // empty')
+          if [[ -z "$issue" ]]; then
+            issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search '"Update ChatGPT plugin" in:title' --limit 100 --json number,title --jq 'map(select(.title == "Update ChatGPT plugin")) | .[0].number // empty')
+          fi
+          if [[ -z "$issue" ]]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title 'Update ChatGPT plugin' --assignee Ke-vin-S --label plugin-sync --body "Please update the ChatGPT plugin after skill changes. Close this issue manually once the plugin is updated."$'\n\n'"$entry"
+          else
+            body=$(gh issue view "$issue" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+            if [[ "$body" != *"$marker"* ]]; then
+              body+=$'\n\n'"$entry"
+            fi
+            gh issue edit "$issue" --repo "$GITHUB_REPOSITORY" --add-assignee Ke-vin-S --add-label plugin-sync --body "$body"
+          fi
