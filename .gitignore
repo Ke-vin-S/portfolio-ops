@@ -1,3 +1,8 @@
 .DS_Store
 *.swp
 .claude/settings.local.json
+workspace.local.*
+.env
+.env.*
+__pycache__/
+*.pyc
